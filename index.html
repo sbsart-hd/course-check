@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>나에게 맞는 과정 · 국비지원 1분 진단 | SBS아카데미AIX학원 홍대</title>
+<meta name="description" content="1분 체크로 내 상황에 맞는 추천 과정, 예상 기간, 국비지원 가능 여부를 바로 확인해 보세요.">
+
+<meta property="og:title" content="나에게 맞는 과정 · 국비지원 1분 진단 | SBS아카데미AIX학원 홍대">
+<meta property="og:description" content="1분 체크로 내 상황에 맞는 추천 과정, 예상 기간, 국비지원 가능 여부를 바로 확인해 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sbsart-hd.github.io/course-check/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@500;600;700&display=swap">
+<style>
+:root{
+  --ink:#101321;
+  --ground:#EDEFF4;
+  --surface:#FFFFFF;
+  --line:#D8DDE7;
+  --line-soft:#E7EAF1;
+  --muted:#626A7E;
+  --cobalt:#1F3CD0;
+  --cobalt-soft:#EEF1FE;
+  --amber:#E8A23C;
+  --danger:#C03434;
+  --r:12px;
+  --pad:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding:0 16px 64px;
+}
+.wrap{max-width:640px;margin:0 auto}
+
+/* ---------- header ---------- */
+.masthead{padding:38px 4px 22px}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 12px;
+}
+.eyebrow b{color:var(--cobalt);font-weight:600}
+.masthead h1{
+  font-family:"IBM Plex Sans KR",sans-serif;
+  font-weight:700;font-size:28px;line-height:1.28;letter-spacing:-.025em;
+  margin:0 0 10px;
+}
+.masthead p{margin:0 0 14px;color:var(--muted);font-size:14.5px;max-width:46ch}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:12.5px;font-weight:500;color:#2E3548;
+  background:#E3E7F0;border-radius:999px;padding:4px 11px;
+}
+.badge b{color:var(--cobalt);font-weight:700}
+
+/* ---------- progress bar ---------- */
+.timeline{display:flex;align-items:center;gap:7px;padding:0 4px 8px;margin:0 0 14px}
+.kf{
+  width:11px;height:11px;flex:0 0 auto;transform:rotate(45deg);
+  background:var(--surface);border:1.5px solid #BFC7D6;
+  transition:background .3s ease,border-color .3s ease,box-shadow .3s ease;
+}
+.kf.fill,.kf.now{background:var(--amber);border-color:#C4821F}
+.kf.now{box-shadow:0 0 0 4px rgba(232,162,60,.22)}
+.seg{position:relative;flex:1 1 auto;height:1.5px;background:var(--line);overflow:hidden}
+.seg::after{
+  content:"";position:absolute;inset:0;
+  background:#F2CE94;
+  transform:scaleX(0);transform-origin:left center;
+  transition:transform .35s cubic-bezier(.4,.0,.2,1);
+}
+.seg.fill::after{transform:scaleX(1)}
+
+.tl-meta{display:flex;align-items:baseline;gap:10px;padding:0 4px;margin:0 0 12px}
+.tl-meta .no{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--amber);letter-spacing:.06em}
+.tl-meta .name{font-family:"IBM Plex Sans KR",sans-serif;font-weight:600;font-size:15px;letter-spacing:-.01em}
+.tl-meta .of{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+
+/* ---------- card ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad)}
+.step{display:none}
+.step.active{display:block;animation:in .28s cubic-bezier(.2,.7,.3,1) both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.field{padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid var(--line-soft)}
+.field:last-of-type{padding-bottom:0;margin-bottom:0;border-bottom:0}
+.q{display:block;font-weight:600;font-size:15.5px;letter-spacing:-.01em;margin:0 0 3px}
+.q .req{color:var(--cobalt);font-weight:500;margin-left:3px}
+.hint{display:block;font-size:13px;color:var(--muted);margin:0 0 12px}
+.hint:last-child{margin-bottom:0}
+
+input[type=text],input[type=tel],textarea{
+  width:100%;font:inherit;font-size:15.5px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;transition:border-color .15s ease,box-shadow .15s ease;
+}
+textarea{min-height:84px;resize:vertical;line-height:1.55}
+input::placeholder,textarea::placeholder{color:#A3AAB9}
+input[type=text]:focus,input[type=tel]:focus,textarea:focus{
+  outline:none;border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(31,60,208,.13);
+}
+.invalid input[type=text],.invalid input[type=tel],.invalid textarea{border-color:var(--danger)}
+
+/* options */
+.chips{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.chips.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;border-radius:0;overflow:visible}
+.chips input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.chip{
+  display:flex;align-items:center;gap:10px;
+  width:100%;padding:12px 14px;
+  font-size:14.5px;line-height:1.4;color:var(--ink);
+  background:var(--surface);cursor:pointer;user-select:none;
+  border-top:1px solid var(--line-soft);
+  transition:background .13s ease,color .13s ease,border-color .13s ease;
+}
+.chips.grid .chip{
+  border:1px solid var(--line);border-radius:8px;padding:11px 12px;
+}
+.chip:first-of-type,.chips input:first-child + .chip{border-top:0}
+.chips.grid .chip:first-of-type,.chips.grid input:first-child + .chip{border-top:1px solid var(--line)}
+.chip .box{
+  flex:0 0 auto;position:relative;
+  width:17px;height:17px;
+  border:1.5px solid #B9C1D2;border-radius:3px;
+  background:var(--surface);
+  transition:border-color .13s ease,background .13s ease;
+}
+.chip .box::after{
+  content:"";position:absolute;
+  left:5px;top:1.5px;width:4.5px;height:9px;
+  border:solid #fff;border-width:0 2px 2px 0;
+  transform:rotate(42deg) scale(.4);
+  opacity:0;transition:opacity .13s ease,transform .13s ease;
+}
+.chip:hover{background:#F7F8FB}
+.chip:hover .box{border-color:#8E99B0}
+.chips input:checked + .chip{background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.chips.grid input:checked + .chip{border-color:var(--cobalt)}
+.chips input:checked + .chip .box{background:var(--cobalt);border-color:var(--cobalt)}
+.chips input:checked + .chip .box::after{opacity:1;transform:rotate(42deg) scale(1)}
+.chips input:focus-visible + .chip{outline:2px solid var(--cobalt);outline-offset:-2px}
+.invalid .chips{border-color:var(--danger)}
+.invalid .chips.grid .chip{border-color:var(--danger)}
+
+/* quick time pills */
+.quick-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pill{
+  background:#F3F5FA;border:1px solid var(--line);color:#2E3548;
+  border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .13s ease;
+}
+.pill:hover{border-color:var(--cobalt);color:var(--cobalt)}
+.pill.on{background:var(--cobalt-soft);border-color:var(--cobalt);color:var(--cobalt);font-weight:600}
+
+/* step 3 preview banner */
+.ready-box{
+  background:var(--cobalt-soft);border:1px solid #D3DCFA;border-radius:10px;
+  padding:14px 16px;margin:0 0 22px;
+}
+.ready-box .rb-tag{
+  display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;
+  color:var(--cobalt);letter-spacing:.06em;margin:0 0 4px;
+}
+.ready-box p{margin:0;font-size:14px;line-height:1.5;color:#1D2440}
+.ready-box strong{color:var(--cobalt)}
+
+/* consent */
+.consent{display:flex;gap:11px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.55}
+.consent input{margin:3px 0 0;accent-color:var(--cobalt);width:16px;height:16px;flex:0 0 auto}
+.consent b{color:var(--ink);font-weight:600}
+
+.err{
+  display:none;color:var(--danger);font-size:13.5px;font-weight:500;
+  margin:18px 0 0;padding:11px 14px;
+  background:#FDF2F2;border-radius:8px;
+}
+.err.show{display:block}
+
+/* ---------- nav ---------- */
+.nav{display:flex;gap:10px;align-items:center;margin:22px 0 0}
+button{font:inherit;cursor:pointer;border-radius:8px;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.btn-next{
+  flex:1 1 auto;background:var(--cobalt);color:#fff;border:1px solid var(--cobalt);
+  padding:13px 20px;font-weight:600;font-size:15.5px;letter-spacing:-.01em;
+}
+.btn-next:hover{background:#1A33B4;border-color:#1A33B4}
+.btn-next[disabled]{opacity:.55;cursor:progress}
+.btn-back{background:transparent;color:var(--muted);border:1px solid var(--line);padding:13px 18px;font-size:15px}
+.btn-back:hover{border-color:#B9C1D2;color:var(--ink)}
+button:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+
+/* ---------- done ---------- */
+#done{display:none}
+#done.active{display:block;animation:in .35s cubic-bezier(.2,.7,.3,1) both}
+#done h2{font-family:"IBM Plex Sans KR",sans-serif;font-weight:700;font-size:22px;letter-spacing:-.02em;margin:0 0 8px}
+#done .lede{color:var(--muted);font-size:14.5px;margin:0 0 18px}
+
+.diag-card{
+  background:#F7F9FE;border:1px solid #D3DCFA;border-radius:10px;
+  padding:16px 18px;margin:0 0 18px;
+}
+.diag-card h3{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--cobalt)}
+.diag-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.diag-list li{font-size:14px;line-height:1.55;color:#22283C}
+.diag-list li b{color:var(--ink)}
+
+.status{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.55;border-left:2px solid var(--cobalt);padding:2px 0 2px 13px;margin:0 0 18px;color:var(--muted)}
+.status.warn{border-left-color:var(--amber)}
+.summary{
+  background:#F7F8FB;border:1px solid var(--line-soft);border-radius:8px;padding:14px;
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.8;
+  white-space:pre-wrap;word-break:break-word;color:#2B3040;max-height:280px;overflow:auto;
+}
+.sum-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.sum-head span{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.btn-copy{background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:6px 12px;font-size:12.5px;font-weight:500}
+.btn-copy:hover{border-color:var(--cobalt);color:var(--cobalt)}
+
+.foot{margin:24px 4px 0;font-size:12px;color:#8A91A1;line-height:1.6}
+.foot b{color:var(--muted);font-weight:600}
+
+@media (max-width:520px){
+  :root{--pad:18px}
+  .masthead{padding:28px 2px 18px}
+  .masthead h1{font-size:24px}
+  .chips.grid{grid-template-columns:1fr}
+  .nav{flex-wrap:wrap}
+  .btn-back{order:2;flex:1 1 100%}
+  .btn-next{order:1;flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow"><b>SBS ACADEMY</b> &nbsp;/&nbsp; AIX학원 홍대지점</p>
+    <h1>나에게 맞는 과정 · 국비지원 1분 진단</h1>
+    <p>관심 분야와 현재 상황만 고르시면, 추천 시작 트랙과 국비지원·수강료 안내를 바로 정리해 드려요.</p>
+    <div class="badges">
+      <span class="badge"><b>✓</b> 1분 완료</span>
+      <span class="badge"><b>✓</b> 국비지원 여부 확인</span>
+      <span class="badge"><b>✓</b> 원치 않는 영업 전화 없음</span>
+    </div>
+  </header>
+
+  <div class="timeline" id="timeline" aria-hidden="true"></div>
+  <div class="tl-meta">
+    <span class="no" id="tlNo">01</span>
+    <span class="name" id="tlName">관심 분야</span>
+    <span class="of" id="tlOf">1 / 3</span>
+  </div>
+
+  <main class="card">
+
+    <!-- 01: 진입 장벽 없이 터치 3번으로 완료 -->
+    <section class="step active" data-step="0" data-title="관심 분야">
+      <div class="field">
+        <span class="q">가장 배우고 싶은 분야는 무엇인가요?<span class="req">*</span></span>
+        <span class="hint">여러 개 선택할 수 있어요.</span>
+        <div class="chips grid" data-name="courses" data-mode="many" data-req="관심 있는 과정"></div>
+      </div>
+      <div class="field">
+        <span class="q">배우려는 가장 큰 이유는 무엇인가요?<span class="req">*</span></span>
+        <span class="hint">중복 선택도 가능합니다.</span>
+        <div class="chips grid" data-name="purpose" data-mode="many" data-req="배우려는 이유"></div>
+      </div>
+      <div class="field">
+        <span class="q">관련 경험이 있으신가요?<span class="req">*</span></span>
+        <div class="chips grid" data-name="experience" data-mode="one" data-req="관련 경험"></div>
+      </div>
+    </section>
+
+    <!-- 02: 국비지원/시간표 판단용 핵심 조건 (터치 4번) -->
+    <section class="step" data-step="1" data-title="현재 조건">
+      <div class="field">
+        <span class="q">현재 어떤 상황이신가요?<span class="req">*</span></span>
+        <span class="hint">국비지원 적용 여부와 추천 반을 나누는 기준이에요.</span>
+        <div class="chips grid" data-name="status" data-mode="one" data-req="현재 상황"></div>
+      </div>
+      <div class="field">
+        <span class="q">국민내일배움카드(국비지원)를 알아보신 적이 있나요?<span class="req">*</span></span>
+        <div class="chips" data-name="hrd" data-mode="one" data-req="국비지원 확인 여부"></div>
+      </div>
+      <div class="field">
+        <span class="q">수강 가능한 시간대는 언제인가요?<span class="req">*</span></span>
+        <span class="hint">여러 개 선택할 수 있어요.</span>
+        <div class="chips grid" data-name="times" data-mode="many" data-req="수강 가능한 시간대"></div>
+      </div>
+      <div class="field">
+        <span class="q">목표 시점은 언제쯤으로 생각하시나요?<span class="req">*</span></span>
+        <div class="chips grid" data-name="deadline" data-mode="one" data-req="목표 시점"></div>
+      </div>
+    </section>
+
+    <!-- 03: 마지막 단계에서 결과 안내용 연락처 수령 -->
+    <section class="step" data-step="2" data-title="결과 확인">
+      <div class="ready-box">
+        <span class="rb-tag">READY</span>
+        <p id="readyText">선택하신 조건 기준 <strong>맞춤 추천 트랙과 국비지원·수강료 안내</strong>가 준비됐어요.</p>
+      </div>
+
+      <div class="field">
+        <label class="q" for="f-name">성함<span class="req">*</span></label>
+        <input type="text" id="f-name" name="name" autocomplete="name" placeholder="홍길동" data-req="성함">
+      </div>
+      <div class="field">
+        <label class="q" for="f-phone">연락처<span class="req">*</span></label>
+        <span class="hint">안내받으실 번호를 남겨주세요. 다른 용도로는 절대 쓰지 않습니다.</span>
+        <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="numeric" placeholder="010-0000-0000" data-req="연락처" data-kind="phone">
+      </div>
+      <div class="field">
+        <label class="q" for="f-when">편한 안내 방식 · 시간<span class="req">*</span></label>
+        <span class="hint">아래 버튼을 누르거나 직접 적으실 수 있어요.</span>
+        <div class="quick-pills" id="whenPills">
+          <button type="button" class="pill" data-val="카톡/문자로 먼저 안내받기">카톡/문자로 먼저</button>
+          <button type="button" class="pill" data-val="평일 낮 (10시~17시)">평일 낮</button>
+          <button type="button" class="pill" data-val="평일 저녁 (18시 이후)">평일 저녁</button>
+          <button type="button" class="pill" data-val="주말 편한 시간">주말</button>
+        </div>
+        <input type="text" id="f-when" name="when" placeholder="예: 평일 저녁 7시 이후 / 카톡으로 먼저" data-req="편한 안내 시간">
+      </div>
+      <div class="field">
+        <label class="q" for="f-question">미리 물어보고 싶은 점 (선택)</label>
+        <textarea id="f-question" name="question" placeholder="예: 비전공자인데 6개월 안에 취업 포트폴리오 만들 수 있을까요?"></textarea>
+      </div>
+      <div class="field">
+        <label class="consent">
+          <input type="checkbox" id="f-consent" data-req="개인정보 수집 동의">
+          <span><b>개인정보 수집 및 이용에 동의합니다.</b> 수집 항목은 성함·연락처와 진단 응답이며, 과정·수강료 안내 목적으로만 사용하고 상담 종료 후 6개월간 보관합니다.</span>
+        </label>
+      </div>
+    </section>
+
+    <p class="err" id="err" role="alert"></p>
+
+    <div class="nav" id="nav">
+      <button type="button" class="btn-back" id="btnBack" style="display:none">이전</button>
+      <button type="button" class="btn-next" id="btnNext">다음 (1 / 3)</button>
+    </div>
+
+    <!-- done -->
+    <section class="done" id="done">
+      <h2>1차 진단이 완료되었습니다</h2>
+      <p class="lede">선택하신 조건 기준 핵심 정리입니다. 남기신 시간에 맞춰 홍대지점 담당 멘토가 세부 커리큘럼과 수강료를 안내드릴게요.</p>
+
+      <div class="diag-card">
+        <h3>내 조건 기반 1차 진단 요약</h3>
+        <ul class="diag-list" id="diagList"></ul>
+      </div>
+
+      <div class="status" id="status"></div>
+      <div class="sum-head">
+        <span>접수 내역</span>
+        <button type="button" class="btn-copy" id="btnCopy">요약 복사</button>
+      </div>
+      <div class="summary" id="summary"></div>
+    </section>
+
+  </main>
+
+  <p class="foot">
+    <b>SBS아카데미AIX학원 홍대지점</b><br>
+    편집디자인 · 모션그래픽 · CG · 영상편집 · OA자격증 · AI 활용
+  </p>
+
+</div>
+
+<script>
+/* 기존 구글 시트 · Apps Script 엔드포인트 그대로 유지 */
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxI-OKORMq2hACCfa2BeCN6vOflgtNpB5elpoVwy7wgNL7DnlRgCiJFsTgu9U_YCA8/exec";
+
+const OPTIONS = {
+  courses:    ["편집디자인","모션그래픽","CG · 3D","영상편집","OA 자격증","AI 활용","아직 정하지 못했어요"],
+  purpose:    ["취업","이직","부업 · N잡","창업 · 사업에 활용","현업 역량 강화","취미"],
+  experience: ["완전 입문","독학해본 적 있음","관련 전공자","실무 경험 있음"],
+  status:     ["취업 준비 중","학생 / 졸업예정","직장인 (재직 중)","이직 준비 중","프리랜서 / 자영업","기타"],
+  hrd:        [
+    { value: "네", label: "네, 이미 알아봤거나 카드가 있어요" },
+    { value: "아니오", label: "아니오, 아직 잘 몰라요" }
+  ],
+  times:      ["평일 오전","평일 오후","평일 야간","주말"],
+  deadline:   ["3개월 이내","6개월 이내","1년 이내","아직 미정"]
+};
+
+const LABELS = {
+  name:"성함", phone:"연락처", status:"현재 상황",
+  courses:"관심 과정", experience:"관련 경험", purpose:"배우려는 이유",
+  deadline:"목표 시점", times:"가능 시간대", hrd:"국비지원 확인",
+  when:"희망 안내 시간", question:"궁금한 점"
+};
+
+const steps    = [...document.querySelectorAll('.step')];
+const errEl    = document.getElementById('err');
+const btnNext  = document.getElementById('btnNext');
+const btnBack  = document.getElementById('btnBack');
+const timeline = document.getElementById('timeline');
+let cur = 0;
+
+btnNext.addEventListener('click', onNext);
+btnBack.addEventListener('click', () => { if (cur > 0) show(cur - 1); });
+document.getElementById('btnCopy').addEventListener('click', onCopy);
+document.getElementById('f-phone').addEventListener('input', onPhoneInput);
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Enter' && ev.target.tagName !== 'TEXTAREA' && !btnNext.disabled){
+    ev.preventDefault(); btnNext.click();
+  }
+});
+
+/* 빠른 시간대 필 버튼 */
+document.querySelectorAll('#whenPills .pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#whenPills .pill').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById('f-when').value = btn.dataset.val;
+    clearError();
+  });
+});
+
+/* 칩 렌더링 */
+document.querySelectorAll('.chips').forEach(box => {
+  const key  = box.dataset.name;
+  const list = OPTIONS[key];
+  if (!Array.isArray(list) || !list.length) return;
+  const type = box.dataset.mode === 'many' ? 'checkbox' : 'radio';
+  box.innerHTML = list.map((item, i) => {
+    const val = typeof item === 'object' ? item.value : item;
+    const lbl = typeof item === 'object' ? item.label : item;
+    const id  = 'opt-' + key + '-' + i;
+    return '<input type="' + type + '" name="' + key + '" id="' + id + '" value="' + String(val).replace(/"/g,'&quot;') + '">'
+         + '<label class="chip" for="' + id + '"><span class="box"></span><span class="txt">' + lbl + '</span></label>';
+  }).join('');
+});
+
+/* 타임라인 */
+timeline.innerHTML = steps.map((_, i) =>
+  (i ? '<span class="seg"></span>' : '') + '<span class="kf"></span>'
+).join('');
+
+function paintTimeline(){
+  timeline.querySelectorAll('.kf').forEach((d, i) => {
+    d.className = 'kf' + (i < cur ? ' fill' : i === cur ? ' now' : '');
+  });
+  timeline.querySelectorAll('.seg').forEach((s, i) => {
+    s.className = 'seg' + (i < cur ? ' fill' : '');
+  });
+  document.getElementById('tlNo').textContent = String(cur + 1).padStart(2, '0');
+  document.getElementById('tlName').textContent = steps[cur].dataset.title || '';
+  document.getElementById('tlOf').textContent = (cur + 1) + ' / ' + steps.length;
+  btnNext.textContent = cur === steps.length - 1
+    ? '내 맞춤 결과 · 수강료 확인하기'
+    : '다음 (' + (cur + 1) + ' / ' + steps.length + ')';
+}
+paintTimeline();
+
+function updateReadyBox(){
+  const courses = [...document.querySelectorAll('input[name="courses"]:checked')].map(el => el.value);
+  const statusEl = document.querySelector('input[name="status"]:checked');
+  const parts = [];
+  if (courses.length) parts.push(courses.slice(0, 2).join(' · ') + (courses.length > 2 ? ' 외' : ''));
+  if (statusEl) parts.push(statusEl.value);
+  const readyText = document.getElementById('readyText');
+  if (parts.length){
+    readyText.innerHTML = '<strong>' + parts.join(' / ') + '</strong> 조건에 맞춘 <strong>추천 트랙과 국비지원·수강료 안내</strong>가 준비됐어요.';
+  }
+}
+
+function show(n){
+  steps[cur].classList.remove('active');
+  cur = n;
+  steps[cur].classList.add('active');
+  btnBack.style.display = cur === 0 ? 'none' : '';
+  if (cur === steps.length - 1) updateReadyBox();
+  clearError();
+  paintTimeline();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function clearError(){
+  errEl.classList.remove('show');
+  document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+}
+
+function fail(msg, el){
+  errEl.textContent = msg;
+  errEl.classList.add('show');
+  if (el){
+    const field = el.closest('.field');
+    if (field) field.classList.add('invalid');
+    try { el.focus({ preventScroll:true }); } catch(_) {}
+    (field || el).scrollIntoView({ block:'center', behavior:'smooth' });
+  }
+  return false;
+}
+
+function validate(){
+  const s = steps[cur];
+  clearError();
+
+  for (const el of s.querySelectorAll('input[data-req],textarea[data-req]')){
+    if (el.type === 'checkbox'){
+      if (!el.checked) return fail(el.dataset.req + ' 항목에 체크해주세요.', el);
+      continue;
+    }
+    const v = el.value.trim();
+    if (!v) return fail(el.dataset.req + ' 항목을 입력해주세요.', el);
+    if (el.dataset.kind === 'phone' && v.replace(/\D/g,'').length < 10)
+      return fail('연락처를 다시 확인해주세요. 숫자 10자리 이상이 필요합니다.', el);
+  }
+
+  for (const box of s.querySelectorAll('.chips[data-req]')){
+    if (!box.querySelector('input:checked')){
+      return fail(box.dataset.req + ' 항목을 선택해주세요.', box.querySelector('input'));
+    }
+  }
+  return true;
+}
+
+function collect(){
+  /* 기존 Apps Script 시트 컬럼과 100% 호환되는 키 구조 유지 */
+  const d = {
+    name: '', phone: '', age: '', status: '',
+    courses: '', experience: '', tools: '',
+    purpose: '', deadline: '', target: '',
+    times: '', hrd: '', area: '',
+    when: '', question: ''
+  };
+  document.querySelectorAll('input[type=text],input[type=tel],textarea').forEach(el => {
+    if (el.name) d[el.name] = el.value.trim();
+  });
+  Object.keys(OPTIONS).forEach(key => {
+    d[key] = [...document.querySelectorAll('input[name="' + key + '"]:checked')]
+      .map(el => el.value).join(', ');
+  });
+  d.submittedAt = new Date().toLocaleString('ko-KR', { hour12:false });
+  return d;
+}
+
+function buildDiagnosis(d){
+  const items = [];
+  const c = d.courses || '관심 분야';
+  if (c.includes('아직 정하지 못했어요')){
+    items.push('<b>추천 시작 방향</b>: 분야를 정하기 전이라면 1차 상담에서 직무별 포트폴리오 예시와 난이도를 비교해 보고 1~2개로 좁히는 게 가장 빠릅니다.');
+  } else if (d.experience === '완전 입문'){
+    items.push('<b>추천 시작 방향</b>: <b>' + c + '</b> 입문 단계에서는 툴 기초를 빠르게 뗀 뒤 실무 예제·포트폴리오 트랙으로 묶어 가는 게 시행착오를 줄입니다.');
+  } else {
+    items.push('<b>추천 시작 방향</b>: <b>' + c + '</b> 관련 경험(' + d.experience + ')이 있으시므로, 기초 중복 과정은 건너뛰고 실무·포트폴리오 중심 반부터 시작할 수 있습니다.');
+  }
+
+  if (d.status.includes('학생')){
+    items.push('<b>국비지원 가능성</b>: 재학생(특히 졸업예정자 여부)에 따라 국민내일배움카드 발급 가능 시점이 달라지니, 학년·졸업 시점 기준으로 적용 가능 여부를 바로 확인해 드릴게요.');
+  } else if (d.hrd === '아니오'){
+    items.push('<b>국비지원 가능성</b>: <b>' + d.status + '</b> 기준 국민내일배움카드 적용 대상일 가능성이 높습니다. 일반 수강 vs 국비지원 자비부담금 차이를 함께 비교해 드릴게요.');
+  } else {
+    items.push('<b>국비지원 확인</b>: 이미 국비지원을 알아보셨다면 현재 카드 잔여 한도와 개강 일정에 맞춰 바로 수강 가능한 반을 추려드릴 수 있습니다.');
+  }
+
+  items.push('<b>예상 일정 기준</b>: 희망 시간대(<b>' + d.times + '</b>) · 목표 시점(<b>' + d.deadline + '</b>)에 맞춰 개강일과 커리큘럼 기간을 안내해 드립니다.');
+  return items.map(t => '<li>' + t + '</li>').join('');
+}
+
+function summarize(d){
+  const order = ['status','courses','experience','purpose','deadline','times','hrd','when'];
+  const rows = order.filter(k => d[k]).map(k => (LABELS[k] || k) + ' : ' + d[k]);
+  return ['[1분 진단] ' + d.name + ' / ' + d.phone,
+          '접수 ' + d.submittedAt, ''].concat(rows)
+    .concat(d.question ? ['', '궁금한 점', d.question] : [])
+    .join('\n');
+}
+
+async function send(payload){
+  try {
+    await fetch(ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return 'sent';
+  } catch (e) {
+    console.error('전송 실패', e);
+    return 'failed';
+  }
+}
+
+const STATUS_TEXT = {
+  sent:   ['', '응답이 정상 접수되었습니다. 아래 요약은 안내 때 참고하실 내용입니다.'],
+  failed: ['warn', '네트워크 문제로 응답을 보내지 못했습니다. 아래 요약을 복사해 카카오톡이나 문자로 보내주시면 그대로 접수됩니다.']
+};
+
+async function onNext(){
+  if (!validate()) return;
+  if (cur < steps.length - 1){ show(cur + 1); return; }
+
+  btnNext.disabled = true;
+  btnNext.textContent = '결과 정리 중…';
+
+  const data = collect();
+  const result = await send(data);
+
+  steps[cur].classList.remove('active');
+  document.getElementById('nav').style.display = 'none';
+  timeline.style.display = 'none';
+  document.querySelector('.tl-meta').style.display = 'none';
+  clearError();
+
+  document.getElementById('diagList').innerHTML = buildDiagnosis(data);
+  const [cls, msg] = STATUS_TEXT[result];
+  const statusEl = document.getElementById('status');
+  statusEl.className = 'status ' + cls;
+  statusEl.textContent = msg;
+  document.getElementById('summary').textContent = summarize(data);
+  document.getElementById('done').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function onCopy(ev){
+  const text = document.getElementById('summary').textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch(_){
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+  }
+  ev.target.textContent = '복사했습니다';
+  setTimeout(() => { ev.target.textContent = '요약 복사'; }, 1800);
+}
+
+function onPhoneInput(ev){
+  const v = ev.target.value.replace(/\D/g,'').slice(0,11);
+  ev.target.value = v.length < 4 ? v
+    : v.length < 8 ? v.slice(0,3) + '-' + v.slice(3)
+    : v.slice(0,3) + '-' + v.slice(3,7) + '-' + v.slice(7);
+}
+</script>
+</body>
+</html>
